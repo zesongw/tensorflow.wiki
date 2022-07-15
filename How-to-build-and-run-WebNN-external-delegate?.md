@@ -8,7 +8,8 @@
    ```
 
 2. Setup environment variable `WEBNN_NATIVE_DIR=<path_to_WebNN-native>`.  
- **On Windows, you should also given the path via `/` like `C:/webnn-native`**
+ **On Windows, you should also give the path via `/` like `C:/webnn-native`** and  
+ `set PATH=<path_to_WebNN-native>\out\Release;%PATH%`, this time set it with `\`.
 3. Install bazel-5.1.1 by following the [Installing Bazel](https://docs.bazel.build/versions/main/install.html)
 4. Install Java for unit test
 
@@ -98,13 +99,19 @@ It will generate the result like
 Executed 20 out of 20 tests: 19 tests pass and 1 fails locally.
 INFO: Build completed, 1 test FAILED
 ```
+If you don't choose the [permanent solution](https://www.intel.com/content/www/us/en/support/articles/000033440/software/development-software.html) on Windows, please run command
+```
+bazel build --build_tests_only //tensorflow/lite/delegates/webnn:all
+cd bazel-bin\tensorflow\lite\delegates\webnn
+for /r %i in (*test.exe) do (%i)
+```
 ## Run in the Node environment
 In the Node environment, you can leverage external delegate mechanism:
 > An external delegate is a special Tensorflow Lite delegate that is simply initialized from loading a dynamic library which encapsulates an actual Tensorflow Lite delegate implementation. 
 ### Install the OpenVINO toolkit  
 Please follow this guide to [Install OpenVINO™ Runtime](https://docs.openvino.ai/latest/openvino_docs_install_guides_install_runtime.html) and configure the environment. **Be sure to install the 2021.4.2 LTS runtime version, as other versions may not be compatible.**
 On Windows, if you choose to use [permanent solution](https://www.intel.com/content/www/us/en/support/articles/000033440/software/development-software.html)
-you need to append the [WebNN libs path](https://github.com/tensorflow/sig-tfjs/tree/main/webnn-tflite-delegate/cc_lib/win32_x64) to the **Path** variable.
+you need to set `PATH=<webnn_libs_path>;%PATH%`, where webnn_libs_path is local directory of [WebNN libs path](https://github.com/tensorflow/sig-tfjs/tree/main/webnn-tflite-delegate/cc_lib/win32_x64).
 ### Verify the WebNN Delegate is working
 To verify that the WebNN delegate is working correctly, run the integration tests for the [webnn-tflite-delegate package](https://github.com/tensorflow/sig-tfjs/tree/main/webnn-tflite-delegate) found in the root directory of the repository. To run the integration tests, run these commands in the package's directory:
 ```bash
