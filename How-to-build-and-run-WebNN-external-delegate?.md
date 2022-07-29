@@ -1,11 +1,7 @@
 ## Build WebNN external delegate
 ### Install Dependencies
 
-1. Build WebNN-native with OpenVINO backend by following the [build instructions](https://github.com/webmachinelearning/webnn-native#build-and-run). **For now, please build after command** 
-
-   ```bash
-   git checkout 3276a97926019d7e2bce87afaf991bb403e5f67b
-   ```
+1. Build WebNN-native with OpenVINO backend by following the [build instructions](https://github.com/webmachinelearning/webnn-native#build-and-run).
 
 2. Setup environment variable `WEBNN_NATIVE_DIR=<path_to_WebNN-native>`.  
  **On Windows, you should also give the path via `/` like `C:/webnn-native`** and  
@@ -96,8 +92,8 @@ bazel test --build_tests_only --test_output=all --test_arg=--gtest_filter="*Relu
 It will generate the result like
 
 ```bash
-Executed 20 out of 20 tests: 19 tests pass and 1 fails locally.
-INFO: Build completed, 1 test FAILED
+Executed 20 out of 20 tests: 20 tests pass and 0 fails locally.
+INFO: Build completed, 0 test FAILED
 ```
 If you don't choose the [permanent solution](https://www.intel.com/content/www/us/en/support/articles/000033440/software/development-software.html) on Windows, please run command
 ```
@@ -105,6 +101,13 @@ bazel build --build_tests_only //tensorflow/lite/delegates/webnn:all
 cd bazel-bin\tensorflow\lite\delegates\webnn
 for /r %i in (*test.exe) do (%i)
 ```
+### How does Webnn delegate call WebNN-native
+* In the `WORKSPACE`, it loads the "webnn_native_project" from
+the [webnn.bzl](https://github.com/huningxin/tensorflow/blob/webnn_delegate_0.2.0/third_party/webnn/webnn.bzl)
+. It creates symbolicol link for `WEBNN_NATIVE_DIR` as  webnn-native and includes the related files.  
+* In [webnn_delegate](https://github.com/huningxin/tensorflow/blob/webnn_delegate_0.2.0/tensorflow/lite/delegates/webnn/webnn_delegate.cc), the delegate creates the context by `Instance` defined in [WebnnNative.h](https://github.com/webmachinelearning/webnn-native/blob/main/include/webnn/native/WebnnNative.h)  
+* In function `Subgraph::Create()`, it will generate an instance of `wnn::GraphBuilder` defined in  `webnn_cpp.h`(define the namespace wnn) and build the graph with method `Build()`. It can also use function `BuildAsync()` to compile the graph in background without blocking the calling thread.
+* In `Subgraph::Invoke()` the graph is computed by calling  `wnn::Graph::Compute()` or`wnn::Graph::ComputeAsync()`
 ## Run in the Node environment
 In the Node environment, you can leverage external delegate mechanism:
 > An external delegate is a special Tensorflow Lite delegate that is simply initialized from loading a dynamic library which encapsulates an actual Tensorflow Lite delegate implementation. 
