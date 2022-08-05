@@ -7,14 +7,16 @@
  **On Windows, you should also give the path via `/` like `C:/webnn-native`** and  
  `set PATH=<path_to_WebNN-native>\out\Release;%PATH%`, this time set it with `\`.
 3. Install bazel-5.1.1 by following the [Installing Bazel](https://docs.bazel.build/versions/main/install.html)
-4. Install Java for unit test
-
+4. (Optional) Install JDK from [Java Downloads](https://www.oracle.com/java/technologies/downloads/#java11) for unit test
+5. (Linux only) Follow [setup for Linux](https://www.tensorflow.org/install/source#setup_for_linux_and_macos) to install Python and the TensorFlow package dependencies.
+5. (Windows only) Follow [setup for windows](https://www.tensorflow.org/install/source_windows#setup_for_windows) to install  Python and the TensorFlow package dependencies, MSYS2 and Visual C++ Build Tools 2019.
 ### Build
 
 * Get the code with
 
 ```bash
 git clone https://github.com/huningxin/tensorflow.git
+cd tensorflow
 ```
 
 * Then switch to the branch by
@@ -22,20 +24,20 @@ git clone https://github.com/huningxin/tensorflow.git
 ```bash
 git checkout webnn_delegate_0.2.0
 ```
-* Run the `configure` according to the platform, which needs specify python3 path and the other options can be left with default settings.
+* Run `./configure` for Linux or `python .\configure.py` for windows , which needs specify python3 path and the other options can be left with default settings.
 
 * Build the WebNN delegate with
 
 ```bash
 # Windows
-bazel build -c opt --linkopt="/FORCE:MULTIPLE" //tensorflow/lite/delegates/webnn:webnn_external_delegate_obj.dll --verbose_failures
+bazel build -c opt --linkopt="/FORCE:MULTIPLE" //tensorflow/lite/delegates/webnn:webnn_external_delegate_obj --verbose_failures
 ```
-
+It will generate file `bazel-bin\tensorflow\lite\delegates\webnn\webnn_external_delegate_obj.dll`
 ```bash
 # Linux
 bazel build -c opt //tensorflow/lite/delegates/webnn:webnn_external_delegate_obj --verbose_failures
 ```
-
+It will generate file `bazel-bin/tensorflow/lite/delegates/webnn/libwebnn_external_delegate_obj.so`
 ### Benchmark
 
 Build the benchmark tool with
