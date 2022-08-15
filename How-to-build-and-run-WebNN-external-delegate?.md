@@ -220,6 +220,7 @@ The EMSCRIPTEN_BINDINGS of has three fileds:
   
 When creating the modelRunner, these options can be passed to plug in the delegate.
 ### Start with electron environment
+To enable the features, please install libtbb by ```sudo apt-get install libtbb-dev```  
 Run command
 ```
 yarn run electron
