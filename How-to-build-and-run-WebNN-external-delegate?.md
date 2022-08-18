@@ -187,7 +187,7 @@ git diff 14cd48e6ead13b02a79f47d... > emscripten_webnn_support.patch
 ```
 * `emsdk.patch`: workaround the frozen cache setting of emscripten so WebNN support can be regenerated. As the cache is cleared, **the first yarn build would fail. Please rerun, it would succeed.**  
 If you meet errors about missing file, please build after command `bazel clean --expunge`.
-
+The model runner now utilizes [web worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers). The main thread sends image infos to the worker and the worker will infer with sync API.
 ### Install dependencies
 1. Install [bazel-3.7.2](https://docs.bazel.build/versions/main/install.html)  
 2. In the `demo` folder run command 
@@ -225,7 +225,7 @@ Run command
 ```
 yarn run electron
 ```
-This command copy the folders and set `LD_LIBRARY_PATH=./node_modules/webnn-node/build/Release` then execute electron in current folder.  
-You can also run ```yarn run electron-packager``` to build an electron.js app of this demo. Demo in electron.js could use [WebNN-native node.js binding](https://github.com/webmachinelearning/webnn-native/tree/main/node) for more details.
+This command copy the folders and set `LD_LIBRARY_PATH=./node_modules/webnn-node/build/Release` then execute electron in current folder. The electron environment utilizes WebNN-native [node addon](https://github.com/webmachinelearning/webnn-native/tree/main/node), to update the addon, build the addon and copy the `*.so` in `webnn-native\node\build` and `webnn_node.node` in `webnn-native\node\build\Release` to `tflite-support\tensorflow_lite_support\web\tflite_model_runner\demo\deps\webnn-native\node\build\Release`
+You can also run ```yarn run electron-packager``` to build an electron.js app of this demo. 
 ### Usage
-See the [script.js](https://github.com/huningxin/tflite-support/blob/webnn_delegate/tensorflow_lite_support/web/tflite_model_runner/demo/src/script.js) file for details about how things are used from the JS side.
+See the [script.js](https://github.com/huningxin/tflite-support/blob/webnn_delegate/tensorflow_lite_support/web/tflite_model_runner/demo/src/script.js) and [worker.js]() file for details about how things are used from the JS side.
