@@ -1,7 +1,7 @@
 ## Build WebNN external delegate
 ### Install Dependencies
 
-1. Build WebNN-native with OpenVINO backend by following the [build instructions](https://github.com/webmachinelearning/webnn-native#build-and-run). The current version is based on [context-based compute graph](https://github.com/webmachinelearning/webnn-native/pull/281)
+1. Build WebNN-native with OpenVINO backend by following the [build instructions](https://github.com/webmachinelearning/webnn-native#build-and-run). The current version is based on PR [context-based compute graph](https://github.com/webmachinelearning/webnn-native/pull/281)
 
 2. Setup environment variable `WEBNN_NATIVE_DIR=<path_to_WebNN-native>`.  
  **On Windows, you should also give the path via `/` like `C:/webnn-native`** and  
@@ -78,7 +78,7 @@ Inference timings in us: Init: 552930, First inference: 7338, Warmup (avg): 2460
 You can test without the `external_delegate_path` flag to compare the performance.
 
 ### Unit Test
-The unit tests cover 20 operator of WebNN delegate for now.
+The unit tests cover 20 operators of WebNN delegate for now.
 Run command
 
 ```bash
@@ -197,7 +197,14 @@ If you meet errors about missing file, please build after command `bazel clean -
 The model runner now utilizes [web worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers). The main thread sends image infos to the worker and the worker will infer with sync API.
 ### Install dependencies
 1. Install [bazel-3.7.2](https://docs.bazel.build/versions/main/install.html)  
-2. In the `demo` folder run command 
+2. Get the code with 
+```
+git clone https://github.com/huningxin/tflite-support
+cd tflite-support
+git checkout webnn_delegate_0.2.0
+```
+Then fetch the [PR](https://github.com/huningxin/tflite-support/pull/4)  
+3. In the `tensorflow_lite_support/web/tflite_model_runner/demo` folder run command 
 ```
 yarn
 ```
@@ -232,7 +239,9 @@ Run command
 ```
 yarn run electron
 ```
-This command copy the folders and set `LD_LIBRARY_PATH=./node_modules/webnn-node/build/Release` then execute electron in current folder. The electron environment utilizes WebNN-native [node addon](https://github.com/webmachinelearning/webnn-native/tree/main/node). To update the addon, please build the addon and copy the `*.so` in `webnn-native\node\build` and `webnn_node.node` in `webnn-native\node\build\Release` to `tflite-support\tensorflow_lite_support\web\tflite_model_runner\demo\deps\webnn-native\node\build\Release`  
+This command copy the folders and set `LD_LIBRARY_PATH=./node_modules/webnn-node/build/Release` then execute electron in current folder. The electron environment utilizes WebNN-native [node addon](https://github.com/webmachinelearning/webnn-native/tree/main/node).
+In worker, it will change the backend to `webnn-node`.  
+To update the addon, please build the addon and copy the `*.so` files in `webnn-native\node\build` and `webnn_node.node` in `webnn-native\node\build\Release` to `tflite-support\tensorflow_lite_support\web\tflite_model_runner\demo\deps\webnn-native\node\build\Release`  
 You can also run ```yarn run electron-packager``` to build an electron.js app of this demo. 
 ### Usage
-See the [script.js](https://github.com/huningxin/tflite-support/blob/webnn_delegate/tensorflow_lite_support/web/tflite_model_runner/demo/src/script.js) and [worker.js]() file for details about how things are used from the JS side.
+See the [script.js](https://github.com/huningxin/tflite-support/blob/webnn_delegate/tensorflow_lite_support/web/tflite_model_runner/demo/src/script.js) and [worker.js](https://github.com/zesongw/tflite-support/blob/webnn_delegate_0.2.0/tensorflow_lite_support/web/tflite_model_runner/demo/src/worker.js) file for details about how things are used from the JS side.
