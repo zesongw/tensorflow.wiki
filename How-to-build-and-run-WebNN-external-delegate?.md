@@ -123,7 +123,13 @@ Please follow this guide to [Install OpenVINO™ Runtime](https://docs.openvino.
 On Windows, if you choose to use [permanent solution](https://www.intel.com/content/www/us/en/support/articles/000033440/software/development-software.html)
 you need to set `PATH=<webnn_libs_path>;%PATH%`, where webnn_libs_path is the local directory of [WebNN libs path](https://github.com/tensorflow/sig-tfjs/tree/main/webnn-tflite-delegate/cc_lib/win32_x64). Since it has some same files with `<path_to_WebNN-native>\out\Release` of the previous section, please make sure to insert the path on top of it.
 ### Verify the WebNN Delegate is working
-To verify that the WebNN delegate is working correctly, run the integration tests for the [webnn-tflite-delegate package](https://github.com/tensorflow/sig-tfjs/tree/main/webnn-tflite-delegate) found in the root directory of the repository. To run the integration tests, run these commands in the package's directory:
+To verify that the WebNN delegate is working correctly, run the integration tests for the [webnn-tflite-delegate package](https://github.com/tensorflow/sig-tfjs/tree/main/webnn-tflite-delegate) found in the root directory of the repository.  
+Get the code with
+```
+git clone https://github.com/tensorflow/sig-tfjs.git
+cd sig-tfjs
+```
+To run the integration tests, run these commands in the package's directory:
 ```bash
 # In webnn-tflite-delegate/
 npx yarn
@@ -175,7 +181,7 @@ const model = await loadTFLiteModel(modelPath, {
 });
 ```
 ## Run in the Web Browser environment
-In the Web environment, you can utilize the [model runner](https://github.com/huningxin/tflite-support/tree/webnn_delegate/tensorflow_lite_support/web/tflite_model_runner) mechanism, which can pack up the delegate to `js` and `wasm` files using bazel and emsdk. 
+In the Web environment, you can utilize the [model runner](https://github.com/huningxin/tflite-support/tree/webnn_delegate/tensorflow_lite_support/web/tflite_model_runner) mechanism, which can pack up the delegate to `js` and `wasm` files using bazel and emsdk.  
 * The patch `tensorflow_lite_webnn_delegate.patch` includes the WebNN delegate implementation. The current version is
  based on branch [webnn_delegate_0.2.0](https://github.com/huningxin/tensorflow/tree/webnn_delegate_0.2.0). To get the latest patch, delete the lines below `tf_workspace0()` in [WORKSPACE](https://github.com/huningxin/tensorflow/blob/webnn_delegate_0.2.0/WORKSPACE) and all `"@webnn_native_project//:webnn-native",` in [BUILD](https://github.com/huningxin/tensorflow/blob/webnn_delegate_0.2.0/tensorflow/lite/delegates/webnn/BUILD), then create a commit.  
 Run command 
@@ -187,7 +193,7 @@ git diff 314479be97046e0db0ff7662b1fbdb17af2ef4b... > tensorflow_lite_webnn_dele
 git diff 14cd48e6ead13b02a79f47d... > emscripten_webnn_support.patch
 ```
 * `emsdk.patch`: workaround the frozen cache setting of emscripten so WebNN support can be regenerated. As the cache is cleared, **the first yarn build would fail. Please rerun, it would succeed.**  
-If you meet errors about missing file, please build after command `bazel clean --expunge`.
+If you meet errors about missing file, please build after command `bazel clean --expunge`.  
 The model runner now utilizes [web worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers). The main thread sends image infos to the worker and the worker will infer with sync API.
 ### Install dependencies
 1. Install [bazel-3.7.2](https://docs.bazel.build/versions/main/install.html)  
@@ -226,7 +232,7 @@ Run command
 ```
 yarn run electron
 ```
-This command copy the folders and set `LD_LIBRARY_PATH=./node_modules/webnn-node/build/Release` then execute electron in current folder. The electron environment utilizes WebNN-native [node addon](https://github.com/webmachinelearning/webnn-native/tree/main/node), to update the addon, build the addon and copy the `*.so` in `webnn-native\node\build` and `webnn_node.node` in `webnn-native\node\build\Release` to `tflite-support\tensorflow_lite_support\web\tflite_model_runner\demo\deps\webnn-native\node\build\Release`
+This command copy the folders and set `LD_LIBRARY_PATH=./node_modules/webnn-node/build/Release` then execute electron in current folder. The electron environment utilizes WebNN-native [node addon](https://github.com/webmachinelearning/webnn-native/tree/main/node). To update the addon, please build the addon and copy the `*.so` in `webnn-native\node\build` and `webnn_node.node` in `webnn-native\node\build\Release` to `tflite-support\tensorflow_lite_support\web\tflite_model_runner\demo\deps\webnn-native\node\build\Release`  
 You can also run ```yarn run electron-packager``` to build an electron.js app of this demo. 
 ### Usage
 See the [script.js](https://github.com/huningxin/tflite-support/blob/webnn_delegate/tensorflow_lite_support/web/tflite_model_runner/demo/src/script.js) and [worker.js]() file for details about how things are used from the JS side.
